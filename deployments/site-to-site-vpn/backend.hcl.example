@@ -1,3 +1,0 @@
-bucket = "example-existing-terraform-state"
-key    = "network/site-to-site-vpn/terraform.tfstate"
-region = "ap-southeast-1"

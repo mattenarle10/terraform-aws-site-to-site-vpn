@@ -2,20 +2,13 @@
 
 Provision new BGP VPNs on an existing AWS Transit Gateway. Each peer gets two IPsec tunnels. Terraform attaches the VPN to the hybrid route table and propagates its learned routes into the inspection return table.
 
-## Choose Your Starting Point
+## Starting Point
 
-| Branch | Choose it when |
-| --- | --- |
-| `main` | You want both examples or are still deciding. This is the default. |
-| [`terraform`](https://github.com/mattenarle10/terraform-aws-site-to-site-vpn/tree/terraform) | You run Terraform directly. Start here for the native deployment. |
-| [`aft`](https://github.com/mattenarle10/terraform-aws-site-to-site-vpn/tree/aft) | Your platform uses AWS Control Tower Account Factory for Terraform (AFT) to run account customizations. |
-
-GitHub copies `main` when you select **Use this template**. To start from a focused branch, select **Include all branches** when creating the repository, then check out the branch you want. GitHub gives the copied branches independent histories. [GitHub template behavior](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
+Use this branch for an AWS Control Tower AFT account customization. [Both deployment paths on main](https://github.com/mattenarle10/terraform-aws-site-to-site-vpn/tree/main)
 
 ```text
-deployments/site-to-site-vpn/   Native Terraform root
-modules/site-to-site-vpn/       Shared VPN module
 aft/                           AFT profile lookup and module call
+modules/site-to-site-vpn/       Shared VPN module
 ```
 
 ## Prerequisites
@@ -26,22 +19,7 @@ aft/                           AFT profile lookup and module call
 
 ## Check Locally
 
-Run `./scripts/check.sh` with Terraform 1.16.4. It initializes the locked AWS provider in a temporary directory, validates the Terraform, and runs the checks with a mocked provider. The tests use fictional inputs and cover both deployment roots on `main`. [Terraform provider mocking](https://developer.hashicorp.com/terraform/language/tests/mocking)
-
-## Deploy With Terraform
-
-Start in `deployments/site-to-site-vpn`. Use short-lived AWS credentials for the target account and verify the account with `aws sts get-caller-identity`. The provider checks the configured account ID. The S3 backend needs an existing private, versioned state bucket and permission to use the state object and its lockfile. [Terraform S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
-
-1. Copy `terraform.tfvars.example` to `terraform.tfvars` and fill in the account, Region, existing resource IDs, and peer settings. Copy `backend.hcl.example` to `backend.hcl` and set the bucket and a state key dedicated to this deployment.
-2. Initialize the backend and save the plan.
-
-   ```sh
-   terraform init -backend-config=backend.hcl -lockfile=readonly
-   terraform plan -out=vpn.tfplan
-   terraform show vpn.tfplan
-   ```
-
-3. Review the plan. With two peers, expect two customer gateways, two VPNs, two route table associations, and two propagations. `terraform apply vpn.tfplan` applies the reviewed plan and creates billable VPN connections. Keep plan files and state private. [AWS VPN pricing](https://aws.amazon.com/vpn/pricing/)
+Run `./scripts/check.sh` with Terraform 1.16.4. It initializes the locked AWS provider in a temporary directory, validates the Terraform, and runs the checks with a mocked provider. The tests use fictional inputs and check this branch's deployment root. [Terraform provider mocking](https://developer.hashicorp.com/terraform/language/tests/mocking)
 
 ## Deploy With AFT
 
